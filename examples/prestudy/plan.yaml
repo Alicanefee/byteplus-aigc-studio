@@ -1,0 +1,27 @@
+# Example pre-study for the fictional Kumrel Kahve cup. Copy this folder for a real product.
+#   python scripts/prestudy.py plan examples/prestudy/plan.yaml          # free: what would run, and the most it costs
+#   python scripts/prestudy.py run  examples/prestudy/plan.yaml --live   # makes the pictures (needs ARK_API_KEY)
+#   python scripts/prestudy.py report examples/prestudy/plan.yaml        # free: REPORT.md, sheet.jpg, ratings.csv
+name: kumrel-fincan
+product: "matte ceramic coffee cup, deep forest-green glaze, cream inner rim, thin walnut-brown handle"
+scenes: ["on a rustic breakfast table", "by a window on a rainy day"]
+repeats: 2                     # pictures per combination and scene; 2 is a sketch, 5+ to decide
+size: [1024, 1024]             # what the pipeline asks for; raised to each model's minimum and scaled back
+design: one_at_a_time          # or grid
+budget_usd: 2.0                # hard stop, at list price
+out: outputs/prestudy/kumrel-fincan
+judge_reference: cup_studio.jpg  # the approved product photo; Seed compares every picture with it
+factors:
+  # The first level of each factor is the baseline.
+  reference:                   # which photos go with the request
+    studio: [cup_studio.jpg]
+    none: []
+    studio+table: [cup_studio.jpg, cup_table.jpg]
+  palette:                     # colour words put into the prompt
+    none: ""
+    brand: "earthy brown and cream tones"
+    named: "deep forest green and walnut brown accents"
+  prompt:                      # wording; {product} {scene} {palette} are filled in
+    plain: "photo of a {product} {scene}, {palette}"
+    studio: "professional product photograph of a {product} {scene}, {palette}, soft natural light, shallow depth of field, 50 mm lens"
+    short: "{product}, {scene}"

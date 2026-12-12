@@ -217,10 +217,10 @@ class SeedreamGenerator:
     """
 
     def __init__(self, client: ArkClient | None = None, model: str | None = None, references=(), trigger: str = "",
-                 fallbacks: list[str] | None = None):
+                 fallbacks: list[str] | None = None, subject: str = "cup"):
         self.cfg = load_yaml("configs/byteplus.yaml")
         self.client = client or ArkClient()
-        self.references, self.trigger = list(references), trigger
+        self.references, self.trigger, self.subject = list(references), trigger, subject
         kind = "edit" if self.references else "image"
         chain = fallbacks if fallbacks is not None else self.cfg.get("fallbacks", {}).get(kind, [])
         self.model = model or self.cfg["defaults"][kind]
@@ -232,7 +232,9 @@ class SeedreamGenerator:
     def prompt(self, p: GenParams) -> str:
         text = p.prompt.replace(f"{self.trigger} ", "") if self.trigger else p.prompt  # LoRA word means nothing here
         if self.references:
-            text = f"Show the same cup as in image 1, keeping its shape, colour and handle. {text}"
+            text = (f"Show the same {self.subject} as in image 1, keeping its shape, colour and details. {text}"
+                    if self.subject != "cup" else
+                    f"Show the same cup as in image 1, keeping its shape, colour and handle. {text}")  # measured wording
         return f"{text}. No text, no logo, no people."
 
     def generate(self, p: GenParams) -> Image.Image:

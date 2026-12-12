@@ -54,6 +54,21 @@ Seedream 5.0 and 5.5 were activated but paused by the account's free-credits mod
 The all-Seed gate (prompt match, safety, same product) is new in this repo; its thresholds are provisional. See
 [what is not proven](#what-is-not-proven).
 
+## Start here: the playbook
+
+[docs/PLAYBOOK.md](docs/PLAYBOOK.md) is for the people who use the studio: how to choose reference photos, colours
+and wording, what each was measured to do, and how to run a **pre-study** that finds out what works for your own
+product before a campaign:
+
+```bash
+python scripts/prestudy.py check data/reference              # are these photos good references? (free, local)
+python scripts/prestudy.py plan  examples/prestudy/plan.yaml # what will run and the most it can cost (free)
+python scripts/prestudy.py run   examples/prestudy/plan.yaml --live && python scripts/prestudy.py report examples/prestudy/plan.yaml
+```
+
+Claude Code skills in `.claude/skills/` walk through the same work: `prestudy`, `reference-photos`,
+`brief-to-pictures`.
+
 ## Try it without a key
 
 Needs Python 3.11 or newer.
@@ -98,8 +113,9 @@ CI deploys it to a kind cluster with mock workers on every push.
 | `src/aigc/orchestrator.py`, `statemachine.py`, `audit.py` | runs, approval, hash-chained log |
 | `src/aigc/jobs.py`, `worker.py`, `api.py` | Redis queue, workers, HTTP API with role keys |
 | `src/aigc/governance.py` | watermark, C2PA |
+| `src/aigc/prestudy.py`, `refcheck.py` | the pre-study and the reference photo check |
 | `src/lookbook/` | the lookbook: consent, engine, review page, PDF |
 | `configs/byteplus.yaml` | model IDs, fallbacks, list prices with date |
-| `docs/` | [BYTEPLUS](docs/BYTEPLUS.md), [GOVERNANCE](docs/GOVERNANCE.md), [CONSENT](docs/CONSENT.md), [LOOKBOOK](docs/LOOKBOOK.md) |
+| `docs/` | [BYTEPLUS](docs/BYTEPLUS.md), [GOVERNANCE](docs/GOVERNANCE.md), [CONSENT](docs/CONSENT.md), [LOOKBOOK](docs/LOOKBOOK.md), [PLAYBOOK](docs/PLAYBOOK.md) |
 
 MIT licence.
