@@ -1,0 +1,20 @@
+# One worker per outstanding job, up to the maximum; none when the queue is empty.
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata: {name: redis}
+spec:
+  secretTargetRef: [{parameter: password, name: aigc, key: REDIS_PASSWORD}]
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: {name: worker}
+spec:
+  scaleTargetRef: {name: worker}
+  minReplicaCount: 0
+  maxReplicaCount: 8     # no GPU per worker; the limits are the BytePlus rate limit and each worker's spend cap
+  pollingInterval: 15
+  cooldownPeriod: 300   # a worker starts in seconds (no model to load); five idle minutes keeps bursts smooth
+  triggers:
+    - type: redis-streams
+      metadata: {address: "redis.aigc.svc.cluster.local:6379", stream: "aigc:jobs", streamLength: "1"}
+      authenticationRef: {name: redis}

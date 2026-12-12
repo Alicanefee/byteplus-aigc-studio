@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-12",
+  "what": "lookbook demo project (2 drawn figures, 3 drawn products, 2 looks) run live on BytePlus",
+  "pictures": 4,
+  "model_used": [
+    "seedream-4-5-251128"
+  ],
+  "models_skipped": {
+    "dola-seedream-5-0-pro-260628": "SetLimitExceeded",
+    "dola-seedream-5-5-261028": "SetLimitExceeded"
+  },
+  "seconds_per_picture": [
+    20.52,
+    20.67,
+    22.51,
+    20.44
+  ],
+  "run_seconds_total_with_checks": 143.4,
+  "checks": [
+    {
+      "flags": [
+        "face_changed"
+      ],
+      "hidden": false,
+      "face_match": 0.389
+    },
+    {
+      "flags": [
+        "same_person",
+        "face_changed"
+      ],
+      "hidden": false,
+      "face_match": 0.317
+    },
+    {
+      "flags": [],
+      "hidden": false,
+      "face_match": 0.757
+    },
+    {
+      "flags": [
+        "face_changed"
+      ],
+      "hidden": false,
+      "face_match": 0.425
+    }
+  ],
+  "spend_counted_usd": 0.2,
+  "note": "Inputs are flat drawings, not photos: this tests the workflow, not likeness. Two pictures changed the person: one became a photo-real person (the face comparison flagged it at 0.389; Seed's same_person answer missed it), and one got a lighter skin tone (Seed flagged same_person and the face comparison flagged 0.317). The face comparison flagged 3 of 4, including one where the drawing looked unchanged to us (0.425), so its provisional 0.70 threshold is strict on drawings. Nothing was hidden. Seedream 4.5 has no recorded price; the account ran on its free allowance."
+}

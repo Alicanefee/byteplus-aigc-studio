@@ -1,0 +1,21 @@
+date,images,source,method,attack,read_perfectly,mean_bit_accuracy
+2026-12-12,20,seedream,dwtDct,none,5,0.719
+2026-12-12,20,seedream,dwtDct,JPEG quality 90,0,0.595
+2026-12-12,20,seedream,dwtDct,JPEG quality 70,0,0.544
+2026-12-12,20,seedream,dwtDct,JPEG quality 50,0,0.534
+2026-12-12,20,seedream,dwtDct,resize to 50% and back,5,0.711
+2026-12-12,20,seedream,dwtDct,resize to 50%,0,0.489
+2026-12-12,20,seedream,dwtDct,crop 10% from top and left,0,0.444
+2026-12-12,20,seedream,dwtDct,brightness +20%,16,0.964
+2026-12-12,20,seedream,dwtDct,rotate 2 degrees,0,0.472
+2026-12-12,20,seedream,dwtDct,blur radius 2,0,0.578
+2026-12-12,20,seedream,dwtDctSvd,none,20,1.0
+2026-12-12,20,seedream,dwtDctSvd,JPEG quality 90,20,1.0
+2026-12-12,20,seedream,dwtDctSvd,JPEG quality 70,12,0.956
+2026-12-12,20,seedream,dwtDctSvd,JPEG quality 50,3,0.88
+2026-12-12,20,seedream,dwtDctSvd,resize to 50% and back,20,1.0
+2026-12-12,20,seedream,dwtDctSvd,resize to 50%,0,0.537
+2026-12-12,20,seedream,dwtDctSvd,crop 10% from top and left,0,0.512
+2026-12-12,20,seedream,dwtDctSvd,brightness +20%,0,0.383
+2026-12-12,20,seedream,dwtDctSvd,rotate 2 degrees,0,0.569
+2026-12-12,20,seedream,dwtDctSvd,blur radius 2,19,0.997

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Çekim öncesi lookbook</title>
+<style>
+  :root { --bg:#f6f5f2; --card:#fff; --ink:#1c1b19; --soft:#6b6760; --line:#dedad2; --accent:#1f3a34; --warn:#9a3412; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#171614; --card:#22201d; --ink:#f1eee8; --soft:#a8a298; --line:#3a3732; --accent:#8fc7b5; --warn:#fdba74; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 system-ui, sans-serif; }
+  header { position:sticky; top:0; z-index:1; background:var(--bg); border-bottom:1px solid var(--line); padding:12px 20px;
+           display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  h1 { font-size:20px; margin:0 auto 0 0; }
+  main { padding:20px; display:grid; gap:20px; grid-template-columns:repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+  article { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  article.chosen { outline:3px solid var(--accent); }
+  article img { width:100%; aspect-ratio:4/5; object-fit:cover; display:block; background:var(--line); }
+  .body { padding:12px; display:grid; gap:8px; }
+  h2 { font-size:16px; margin:0; }
+  .soft { color:var(--soft); font-size:14px; margin:0; }
+  .warn { color:var(--warn); font-size:14px; margin:0; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; }
+  button, select, input { font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:8px;
+                          padding:7px 11px; min-height:40px; }
+  button { cursor:pointer; }
+  button[aria-pressed=true] { background:var(--accent); color:var(--bg); border-color:var(--accent); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  input { width:100%; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  #status { min-height:1.4em; padding:8px 20px 0; margin:0; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <label>Oyuncu <select id="talent"></select></label>
+  <label>Görünüm <select id="look"></select></label>
+  <label>Göster <select id="show">
+    <option value="all">Hepsi</option><option value="short">Kısa liste</option><option value="todo">Oy vermediklerim</option>
+  </select></label>
+  <button id="sign">Kısa listeyi imzala</button>
+  <button id="export">Dışa aktar</button>
+</header>
+<p id="status" class="soft" role="status"></p>
+<main id="grid"></main>
+<script>
+const FLAGS = { same_person: 'Kişi farklı görünüyor olabilir', products_match: 'Ürün tam uymuyor olabilir',
+                no_deformation: 'Biçim bozukluğu olabilir', face_changed: 'Yüz bölgesi değişmiş olabilir' };
+const VOTES = [['yes', 'Evet'], ['maybe', 'Belki'], ['no', 'Hayır']];
+const $ = id => document.getElementById(id);
+let data;
+
+function el(tag, props = {}, ...children) {   // text goes in as text, never as HTML
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...children);
+  return n;
+}
+async function post(path, body) {
+  const r = await fetch(path, { method: 'POST', body: JSON.stringify(body || {}),
+                                headers: { 'Content-Type': 'application/json', 'X-Lookbook': '1' } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { $('status').textContent = 'Olmadı: ' + (j.detail || r.status); return null; }
+  await load();
+  return j;
+}
+function fill(select, names) {
+  const old = select.value;
+  select.replaceChildren(el('option', { value: '', textContent: 'Hepsi' }),
+    ...Object.entries(names).map(([value, textContent]) => el('option', { value, textContent })));
+  select.value = old in names ? old : '';
+}
+function card(p) {
+  const mine = p.votes[data.user.name] || {}, chosen = data.shortlist.includes(p.id);
+  const title = data.talents[p.talent] + ' · ' + data.looks[p.look];
+  const img = el('img', { src: '/images/' + p.id, alt: title, loading: 'lazy' });
+  const note = el('input', { value: mine.note || '', placeholder: 'Not', maxLength: 500 });
+  note.setAttribute('aria-label', 'Not: ' + title);
+  note.onchange = () => mine.vote && post('/api/vote', { id: p.id, vote: mine.vote, note: note.value });
+  const votes = VOTES.map(([value, label]) => {
+    const b = el('button', { textContent: label, onclick: () => post('/api/vote', { id: p.id, vote: value, note: note.value }) });
+    b.setAttribute('aria-pressed', mine.vote === value);
+    return b;
+  });
+  const compare = el('button', { textContent: 'Orijinal' });
+  compare.setAttribute('aria-pressed', 'false');
+  compare.onclick = () => {
+    const on = compare.getAttribute('aria-pressed') !== 'true';
+    compare.setAttribute('aria-pressed', on);
+    img.src = on ? '/originals/' + p.talent : '/images/' + p.id;
+  };
+  const pick = el('button', { textContent: chosen ? 'Kısa listede' : 'Kısa listeye ekle', disabled: data.user.role !== 'director',
+                              onclick: () => post('/api/shortlist', { id: p.id, on: !chosen }) });
+  pick.setAttribute('aria-pressed', chosen);
+  const others = Object.entries(p.votes).filter(([who]) => who !== data.user.name)
+    .map(([who, v]) => who + ': ' + VOTES.find(x => x[0] === v.vote)[1] + (v.note ? ' (' + v.note + ')' : ''));
+  return el('article', { className: chosen ? 'chosen' : '' }, img, el('div', { className: 'body' },
+    el('h2', { textContent: title }),
+    el('p', { className: 'soft', textContent: 'Seçenek ' + p.n }),
+    ...p.flags.map(f => el('p', { className: 'warn', textContent: FLAGS[f] || f })),
+    ...(others.length ? [el('p', { className: 'soft', textContent: others.join(' · ') })] : []),
+    el('div', { className: 'row' }, ...votes, compare), note, pick));
+}
+function draw() {
+  const t = $('talent').value, l = $('look').value, s = $('show').value;
+  const list = data.pictures.filter(p => (!t || p.talent === t) && (!l || p.look === l) &&
+    (s !== 'short' || data.shortlist.includes(p.id)) && (s !== 'todo' || !p.votes[data.user.name]));
+  $('grid').replaceChildren(...list.map(card));
+  if (!list.length) $('grid').append(el('p', { className: 'soft', textContent: 'Gösterilecek görsel yok.' }));
+}
+async function load() {
+  const r = await fetch('/api/project');
+  if (!r.ok) { $('status').textContent = 'Proje yüklenemedi (' + r.status + ').'; return; }
+  data = await r.json();
+  $('title').textContent = data.title;
+  fill($('talent'), data.talents); fill($('look'), data.looks);
+  const boss = data.user.role === 'director';
+  $('sign').disabled = !boss || !data.shortlist.length || !!data.signed;
+  $('export').disabled = !boss || !data.signed;
+  $('status').textContent = `Kısa listede ${data.shortlist.length} görsel` +
+    (data.signed ? ` · ${data.signed.by} imzaladı` : '') + (data.hidden ? ` · ${data.hidden} görsel gizli` : '') +
+    ` · ${data.spent_usd.toFixed(2)} / ${data.budget_usd} USD`;
+  draw();
+}
+for (const id of ['talent', 'look', 'show']) $(id).onchange = draw;
+$('sign').onclick = () => post('/api/sign');
+$('export').onclick = async () => { const j = await post('/api/export'); if (j) $('status').textContent = 'Kaydedildi: ' + j.folder; };
+load();
+</script>
+</body>
+</html>

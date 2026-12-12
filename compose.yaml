@@ -1,0 +1,70 @@
+# API + Redis + workers on one machine.
+#
+#   cp .env.example .env        (then put your own secrets in it)
+#   docker compose up --build --scale worker=3                       # mock: no key, no bill
+#   AIGC_BACKEND=byteplus docker compose up --build --scale worker=3 # BytePlus: set ARK_API_KEY in .env
+services:
+  redis:
+    image: redis:7-alpine
+    command: sh -c 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"'
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set it in .env}
+    volumes: [redis:/data]
+    networks: [inside]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: {context: ., dockerfile: docker/Dockerfile}
+    image: aigc-api
+    environment:
+      AIGC_BACKEND: none
+      AIGC_REQUIRE_KEYS: "1"
+      AIGC_API_KEYS: ${AIGC_API_KEYS:?set it in .env}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: [data:/data]
+    networks: [inside, outside]
+    depends_on:
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz')"]
+      interval: 5s
+      retries: 12
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  worker:
+    image: aigc-api
+    command: python -m aigc.worker
+    environment:
+      AIGC_BACKEND: ${AIGC_BACKEND:-mock}
+      ARK_API_KEY: ${ARK_API_KEY:-}
+      AIGC_BYTEPLUS_MAX_USD: ${AIGC_BYTEPLUS_MAX_USD:-5}
+      AIGC_MOCK_DELAY_S: ${AIGC_MOCK_DELAY_S:-1}
+      AIGC_LEASE_S: ${AIGC_LEASE_S:-120}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    volumes: [data:/data]
+    networks: [inside, outside]
+    depends_on:
+      api: {condition: service_healthy}
+    stop_grace_period: 15m   # time to finish the current picture or video task
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+networks:
+  inside: {internal: true}   # Redis can be reached only from here
+  outside: {}
+
+volumes:
+  redis: {}
+  data: {}
