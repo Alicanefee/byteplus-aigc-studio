@@ -127,7 +127,7 @@ class Paid(demo.MockClient):
 
 
 class Paused(Paid):
-    """An account where the 5.x models are paused (as in the free mode) and only Seedream 4.5 answers."""
+    """An account where the 5.x models are paused  and only Seedream 4.5 answers."""
 
     def __init__(self):
         self.sizes = []

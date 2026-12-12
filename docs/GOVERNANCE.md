@@ -3,7 +3,7 @@
 ## 1. Models and terms
 
 No model weights are downloaded or run here. Every model is called on BytePlus ModelArk, under the BytePlus
-terms of service and the ModelArk service terms that the account accepts when it activates a model. This is not
+terms of service and the ModelArk service terms accepted when a model is activated. This is not
 legal advice; read them before commercial use, in particular what they say about generated output, reference
 photos of real people, and data retention.
 

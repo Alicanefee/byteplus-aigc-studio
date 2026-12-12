@@ -1,4 +1,4 @@
-"""Seedream on four product scenes, scored by the gate. Under 1 USD at list price; free on the free allowance.
+"""Seedream on four product scenes, scored by the gate. Under 1 USD at list price.
 
     ARK_API_KEY=... python scripts/seedream_eval.py --out results/byteplus
 

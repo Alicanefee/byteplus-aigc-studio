@@ -1,4 +1,4 @@
-# Example pre-study for the fictional Kumrel Kahve cup. Copy this folder for a real product.
+# Example pre-study for the Kumrel Kahve stand-in cup. Copy this folder for a real product.
 #   python scripts/prestudy.py plan examples/prestudy/plan.yaml          # free: what would run, and the most it costs
 #   python scripts/prestudy.py run  examples/prestudy/plan.yaml --live   # makes the pictures (needs ARK_API_KEY)
 #   python scripts/prestudy.py report examples/prestudy/plan.yaml        # free: REPORT.md, sheet.jpg, ratings.csv

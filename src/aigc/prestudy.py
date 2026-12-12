@@ -258,7 +258,7 @@ def summarise(plan: dict, rows: list[dict]) -> dict:
             for key, _ in METRICS:
                 vals = [x for x in (_num(r.get(key)) for r in sel) if x is not None]
                 if vals:
-                    stats[key] = round(statistics.mean(vals), 3) if key != "seconds" else statistics.median(vals)
+                    stats[key] = round(statistics.mean(vals), 3) if key != "seconds" else round(statistics.median(vals), 1)
                     stats[f"{key}_n"] = len(vals)
             table[level] = stats
         main = next((k for k in ("same_product", "accepted", "human", "judge_score", "palette_coverage")

@@ -6,10 +6,10 @@ product before spending a real budget.
 
 Every recommendation is marked:
 
-- **Measured**: we ran it and the numbers are in [results/byteplus](../results/byteplus/README.md).
-- **Guideline**: sensible practice we have not measured. Test it with a [pre-study](#6-the-pre-study) before relying on it.
+- **Measured**: run, with the numbers in [results/byteplus](../results/byteplus/README.md).
+- **Guideline**: common practice, not measured here. Test it with a [pre-study](#6-the-pre-study) before relying on it.
 
-Measurements so far come from one fictional product (a green ceramic cup), one account, and a few dozen pictures.
+Measurements so far come from one stand-in product (a green ceramic cup) and a few dozen pictures.
 Treat them as a starting point, not a law.
 
 ---
@@ -21,7 +21,7 @@ Treat them as a starting point, not a law.
 | 1–3 approved product photos | Seedream copies the product from them; there is no training step | `data/reference/` (not committed) |
 | The brand rules | colours, style words, banned names | `configs/brand_rules.yaml`, or your own file via `AIGC_BRAND_RULES` |
 | A BytePlus key with Seedream and Seed activated | the models | `ARK_API_KEY`, never committed |
-| A budget | the spend cap stops every process at it | `AIGC_BYTEPLUS_MAX_USD` (default 5 USD) |
+| A spend cap | every process stops at it | `AIGC_BYTEPLUS_MAX_USD` |
 | For people (lookbook): signed consent | nothing runs without it | [CONSENT.md](CONSENT.md) |
 
 Run everything once with `--mock` first. It costs nothing and shows the whole flow.
@@ -113,8 +113,7 @@ the finished prompt.
 | Seed check per picture | ~17 s with reasoning on, ~3 s off (a little less exact) | measured |
 | List prices | in `configs/byteplus.yaml` with the date read; 4.5 has none recorded yet | |
 
-The free allowance runs out: on our account Seed 2.0 Pro paused after about 150 checks in a day. When every
-checker is paused the gate **rejects** every picture (it never lets one through unchecked). Add a second activated
+Models can be paused or rate-limited (`SetLimitExceeded`). When every checker is paused the gate **rejects** every picture (it never lets one through unchecked). Add a second activated
 vision model to `fallbacks.vision`.
 
 ## 6. The pre-study
@@ -173,7 +172,7 @@ to know.
 
 - Signed, dated consent that covers AI and BytePlus, or nothing runs. Withdrawn consent deletes the person's
   pictures.
-- **Measured (drawings, not people):** in 2 of 4 pictures the person changed (once into a photo-real person, once a
+- **Measured (synthetic figures, not people):** in 2 of 4 pictures the person changed (once into a photo-real person, once a
   different skin tone). The face comparison flagged both; Seed's "same person" answer caught one. Read every flag.
 - **Guideline:** use a front-facing, evenly lit photo with the whole face visible, and plain clothes, so the products
   replace something simple.
@@ -182,7 +181,7 @@ to know.
 
 | You see | It means | Do |
 |---|---|---|
-| `SetLimitExceeded` | the model is paused (free allowance used, or the account's spending limit) | wait, raise the limit in the BytePlus console, or add a fallback model |
+| `SetLimitExceeded` | the model is paused or over its usage limit | wait, raise the limit in the BytePlus console, or add a fallback model |
 | `ModelNotOpen` | the model is not activated on the account | activate it in the console |
 | `BudgetExceeded` | this process reached its spend cap | raise `AIGC_BYTEPLUS_MAX_USD` on purpose, or stop |
 | `check_error` in the reasons | the checker gave no valid answer; the picture was rejected | rerun; if it repeats, look at the checker model |
@@ -196,7 +195,7 @@ to know.
 | Measured | Not yet measured |
 |---|---|
 | reference photo vs none (7/8 vs 0/8) | one vs two reference photos |
-| Seedream 4.5 speed and gate pass rate | Seedream 5.0 / 5.5 (paused on our account) |
+| Seedream 4.5 speed and gate pass rate | Seedream 5.0 / 5.5 |
 | Seed checker on known-truth drawings (16/16) | Seed checker against a person's labels on real pictures |
 | watermark survival on Seedream pictures | the gate's thresholds (all provisional) |
 | lookbook flow on drawings | lookbook on photos of real people |

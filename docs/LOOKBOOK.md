@@ -1,9 +1,9 @@
 # Pre-shoot lookbook (`src/lookbook`)
 
-**The person stays, the products change.** An art director sees each look on the talent, and agrees a shortlist,
+The person stays, the products change: an art director sees each look on the talent, and agrees a shortlist,
 before the talent arrives on set. Pictures are made with ByteDance models (Seedream, on BytePlus ModelArk).
 
-> **Status:** run live on 2026-12-12 with the demo project's drawn people
+> **Status:** run live on 2026-12-12 with the demo project's synthetic people
 > ([results](../results/byteplus/lookbook_live.json)): 4 of 4 pictures, Seedream 4.5 after 5.0 Pro and 5.5 were
 > skipped as paused. **Not yet used with photos of real people or on a real shoot.**
 
@@ -32,14 +32,14 @@ flowchart LR
 ## Use it
 
 ```bash
-lookbook demo demo && lookbook run demo --mock      # free, no key; drawn figures, placeholder pictures
+lookbook demo demo && lookbook run demo --mock      # free, no key; synthetic figures, placeholder pictures
 lookbook user demo ali --role director             # prints a token
 lookbook serve demo                                # http://127.0.0.1:8080, sign in as ali with the token
 ```
 
 Real use: read [CONSENT.md](CONSENT.md), write `project.yaml` (`lookbook demo` makes a complete example), set
-`ARK_API_KEY`, then `lookbook plan` and `lookbook run`. The model in `project.yaml` is tried first; if the account
-cannot use it, the next one in `configs/byteplus.yaml` (`fallbacks.edit`) is used, at that model's minimum size.
+`ARK_API_KEY`, then `lookbook plan` and `lookbook run`. The model in `project.yaml` is tried first; if it is
+not available, the next one in `configs/byteplus.yaml` (`fallbacks.edit`) is used, at that model's minimum size.
 
 At list price (read 2026-12-11) a look with one or two products costs about 0.05 USD per picture on Seedream 5.0 Pro.
 

@@ -59,7 +59,7 @@ class Look(Strict):
 class Project(Strict):
     title: str
     budget_usd: float = Field(gt=0)
-    # first choice; if the account cannot use it, the next model in configs/byteplus.yaml fallbacks.edit is tried
+    # first choice; if it is not available, the next model in configs/byteplus.yaml fallbacks.edit is tried
     model: Literal["dola-seedream-5-0-pro-260628", "dola-seedream-5-5-261028", "seedream-4-5-251128"] = MODEL
     options_per_look: int = Field(default=1, ge=1, le=4)
     talents: list[Talent] = Field(min_length=1)

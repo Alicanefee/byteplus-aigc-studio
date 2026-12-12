@@ -1,6 +1,6 @@
 {
   "date": "2026-12-12",
-  "what": "lookbook demo project (2 drawn figures, 3 drawn products, 2 looks) run live on BytePlus",
+  "what": "lookbook demo project (2 synthetic figures, 3 synthetic products, 2 looks) run live on BytePlus",
   "pictures": 4,
   "model_used": [
     "seedream-4-5-251128"
@@ -46,5 +46,5 @@
     }
   ],
   "spend_counted_usd": 0.2,
-  "note": "Inputs are flat drawings, not photos: this tests the workflow, not likeness. Two pictures changed the person: one became a photo-real person (the face comparison flagged it at 0.389; Seed's same_person answer missed it), and one got a lighter skin tone (Seed flagged same_person and the face comparison flagged 0.317). The face comparison flagged 3 of 4, including one where the drawing looked unchanged to us (0.425), so its provisional 0.70 threshold is strict on drawings. Nothing was hidden. Seedream 4.5 has no recorded price; the account ran on its free allowance."
+  "note": "Inputs are flat synthetic figures, not photos: this tests the workflow, not likeness. Two pictures changed the person: one became a photo-real person (the face comparison flagged it at 0.389; Seed's same_person answer missed it), and one got a lighter skin tone (Seed flagged same_person and the face comparison flagged 0.317). The face comparison flagged 3 of 4, including one where the figure looked unchanged to us (0.425), so its provisional 0.70 threshold is strict on synthetic figures. Nothing was hidden. Seedream 4.5 has no recorded price."
 }
